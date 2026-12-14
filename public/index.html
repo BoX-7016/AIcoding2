@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#f0a32a">
+<title>笨蛋杀手 · 8 人好友房</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- 场景装饰 -->
+<div id="scene">
+  <div class="sun"></div>
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+  <div class="disco-ball"></div>
+  <div class="dance-floor"></div>
+  <div class="cornfield">
+    <span class="corn"></span><span class="corn"></span><span class="corn"></span><span class="corn"></span><span class="corn"></span><span class="corn"></span><span class="corn"></span><span class="corn"></span><span class="corn"></span><span class="corn"></span><span class="corn"></span><span class="corn"></span>
+  </div>
+</div>
+
+<div id="app">
+
+  <div id="conn-banner" class="hidden">📵 连接中断，正在重连…</div>
+
+  <!-- ============ 首页 ============ -->
+  <div id="screen-home" class="screen">
+    <div class="home-wrap">
+      <div class="logo">🌽🔫</div>
+      <h1>笨蛋杀手</h1>
+      <p class="subtitle">8 人好友房 · 社交推理 · 局域网可玩</p>
+      <div class="card home-card">
+        <label>选择模式</label>
+        <div class="mode-select" id="mode-select">
+          <div class="mode-card sel" data-mode="normal">
+            <div class="mode-emoji">🌽</div>
+            <div class="mode-name">普通模式</div>
+            <div class="mode-desc">玉米地干农活，安静观察谁在传线索</div>
+          </div>
+          <div class="mode-card" data-mode="disco">
+            <div class="mode-emoji">🪩</div>
+            <div class="mode-name">蹦迪模式</div>
+            <div class="mode-desc">每 20 秒全场齐舞 3 秒，在集体动作里认队友</div>
+          </div>
+        </div>
+        <label for="nick-input">你的昵称（1-8 字）</label>
+        <input id="nick-input" maxlength="8" placeholder="例如：小满" autocomplete="off">
+        <button id="btn-create" class="btn primary">🏠 创建房间</button>
+        <div class="divider">—— 或加入好友的房间 ——</div>
+        <div class="join-row">
+          <input id="room-input" inputmode="numeric" maxlength="4" placeholder="房间码" autocomplete="off">
+          <input id="pwd-input" inputmode="numeric" maxlength="4" placeholder="密码" autocomplete="off" class="pwd-input">
+          <button id="btn-join" class="btn">🚪 加入</button>
+        </div>
+        <button id="btn-theme" class="btn ghost small theme-btn">🎨 换主题</button>
+      </div>
+      <p class="tips">房主开房后，把链接发给连同一 WiFi 的好友。<br>人不够 8 个？开局时自动补机器人。</p>
+    </div>
+  </div>
+
+  <!-- ============ 大厅 ============ -->
+  <div id="screen-lobby" class="screen hidden">
+    <div class="lobby-head">
+      <div class="room-badge">房间 <b id="lobby-room">0000</b><span id="lobby-mode" class="mode-chip"></span></div>
+      <button id="btn-copy" class="btn small">🔗 复制邀请</button>
+      <button id="btn-qr" class="btn small">📱 二维码</button>
+      <button id="btn-settings" class="btn small hidden">⚙️ 设置</button>
+      <button id="btn-leave" class="btn small ghost">🚪 离开</button>
+    </div>
+    <div class="card lobby-board">
+      <div id="lobby-seats" class="seat-grid"></div>
+      <div class="lobby-foot">
+        <p id="lobby-waiting" class="waiting">等待房主开始…</p>
+        <div id="lobby-start-wrap" class="hidden">
+          <button id="btn-start" class="btn primary big">🎮 开始游戏（空位由机器人补齐）</button>
+          <p class="tips">本局身份、暗号和目标会在所有人确认后发放。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 身份卡 ============ -->
+  <div id="screen-reveal" class="screen hidden">
+    <div class="reveal-center">
+      <h2>你的身份是…</h2>
+      <div id="reveal-card" class="role-card blurred">
+        <div class="role-shine"></div>
+        <div id="reveal-emoji" class="role-emoji"></div>
+        <div id="reveal-role-name"></div>
+        <div id="reveal-desc"></div>
+        <div id="reveal-extra"></div>
+      </div>
+      <p class="hint">👆 按住卡片查看身份，松手重新遮挡</p>
+      <button id="btn-reveal-ready" class="btn primary">✅ 确认，开始游戏</button>
+      <p id="reveal-progress" class="progress"></p>
+    </div>
+  </div>
+
+  <!-- ============ 主界面 ============ -->
+  <div id="screen-game" class="screen hidden">
+    <div id="game-header">
+      <div class="h-room">🏠 <span id="g-room"></span></div>
+      <div class="h-time">⏱ <span id="g-time">5:00</span></div>
+      <div class="h-corn">🌽 <span id="g-corn">0</span>/<span id="g-goal">48</span></div>
+      <div class="h-meet">🗳️ <span id="g-meet-dots"></span></div>
+      <div class="h-phase" id="g-phase-tag">行动中</div>
+      <div class="h-tool" id="btn-mute">🔊</div>
+      <div class="h-tool" id="btn-help">❓</div>
+    </div>
+    <div id="g-cornbar"><div id="g-cornbar-fill"></div></div>
+    <div id="role-hint" class="role-hint hidden"></div>
+    <div id="guard-panel" class="killer-panel hidden"></div>
+    <div id="guess-panel" class="petition-bar hidden"></div>
+
+    <div id="boss-card" class="boss-card hidden"></div>
+    <div id="killer-panel" class="killer-panel hidden"></div>
+
+    <div id="stage" class="stage"></div>
+
+    <div id="petition-bar" class="petition-bar hidden"></div>
+
+    <div id="feed" class="feed"></div>
+
+    <div id="action-bar" class="action-bar">
+      <div class="bar-row" id="act-row"></div>
+      <div class="bar-row" id="icon-row"></div>
+      <div class="bar-row say-row hidden" id="say-row"></div>
+      <div class="bar-row harvest-row">
+        <div id="harvest-wrap">
+          <div id="sweep-wrap" class="hidden">
+            <div id="sweep-bar"><div id="sweep-fill"></div><div id="sweep-green"></div></div>
+          </div>
+          <button id="btn-harvest" class="btn corn" disabled>🌽 等下轮</button>
+        </div>
+        <button id="btn-meeting" class="btn meet" disabled>🗳️ 发起会议</button>
+        <button id="btn-say-toggle" class="btn small" title="快捷语">💬</button>
+      </div>
+    </div>
+    <div id="harvest-toast" class="harvest-toast hidden"></div>
+    <div id="dance-banner" class="dance-banner hidden">🪩 齐舞时间！跟着节奏动起来</div>
+    <div id="achieve" class="achieve hidden"></div>
+    <div id="countdown-overlay" class="countdown-overlay hidden"><div id="countdown-num">3</div></div>
+  </div>
+
+  <!-- ============ 二维码 ============ -->
+  <div id="qr-modal" class="modal hidden">
+    <div class="modal-card qr-card">
+      <h3>📱 扫码进房</h3>
+      <canvas id="qr-canvas" width="260" height="260"></canvas>
+      <p class="shot-tip" id="qr-url"></p>
+      <button id="btn-qr-close" class="btn">关闭</button>
+    </div>
+  </div>
+
+  <!-- ============ 开枪面板 ============ -->
+  <div id="shot-modal" class="modal hidden">
+    <div class="modal-card">
+      <h3>🔫 开枪</h3>
+      <p class="shot-step">① 面对谁（只能是存活玩家）</p>
+      <div id="shot-targets" class="mini-grid"></div>
+      <p class="shot-step">② 喊什么</p>
+      <div class="shot-picks">
+        <select id="shot-name"></select>
+        <select id="shot-word"></select>
+      </div>
+      <button id="btn-shot-fire" class="btn danger">🔫 喊出！</button>
+      <p class="shot-tip">命中 = 面对的人正是当前目标 ＋ 名字一致 ＋ 口令「走你」。<br>打错也扣 1 发子弹，冷却 15 秒。</p>
+      <button id="btn-shot-close" class="btn ghost">取消</button>
+    </div>
+  </div>
+
+  <!-- ============ 会议遮罩 ============ -->
+  <div id="meeting-modal" class="modal hidden">
+    <div class="modal-card meeting">
+      <h3 id="mt-title">第 1 次会议</h3>
+      <div id="mt-timer" class="mt-timer"></div>
+      <div id="mt-discuss">
+        <div class="mt-tabs">
+          <button id="mt-tab-chat" class="btn small sel">💬 讨论</button>
+          <button id="mt-tab-timeline" class="btn small ghost">📊 时间线</button>
+        </div>
+        <div id="mt-chat" class="mt-chat"></div>
+        <div id="mt-timeline" class="replay-timeline hidden"></div>
+        <div class="mt-input-row">
+          <input id="mt-chat-input" maxlength="60" placeholder="讨论时发言（60 字内）" autocomplete="off">
+          <button id="btn-mt-send" class="btn small">发送</button>
+        </div>
+        <div class="mt-presets" id="mt-presets"></div>
+      </div>
+      <div id="mt-vote" class="hidden">
+        <p class="mt-vote-hint">点选一名玩家，超过存活玩家半数即指认成立。只能投存活玩家，也可以弃权。</p>
+        <div id="mt-vote-grid" class="mini-grid"></div>
+        <div class="mt-vote-btns">
+          <button id="btn-mt-confirm" class="btn primary">投 TA</button>
+          <button id="btn-mt-abstain" class="btn">弃权</button>
+        </div>
+        <p id="mt-vote-status" class="progress"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 房间设置面板 ============ -->
+  <div id="settings-modal" class="modal hidden">
+    <div class="modal-card">
+      <h3>⚙️ 房间设置</h3>
+      <div class="setting-row">
+        <label>玩家人数</label>
+        <select id="set-seats">
+          <option value="6">6 人（2 杀 3 弹 · 32 苞米）</option>
+          <option value="7">7 人（3 杀 4 弹 · 40 苞米）</option>
+          <option value="8" selected>8 人（3 杀 4 弹 · 48 苞米）</option>
+          <option value="9">9 人（3 杀 5 弹 · 56 苞米）</option>
+          <option value="10">10 人（3 杀 5 弹 · 64 苞米）</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <label>行动时长</label>
+        <select id="set-time">
+          <option value="120">2 分钟</option>
+          <option value="180">3 分钟</option>
+          <option value="300" selected>5 分钟</option>
+          <option value="420">7 分钟</option>
+          <option value="600">10 分钟</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <label>会议次数</label>
+        <select id="set-meetings">
+          <option value="1">1 次</option>
+          <option value="2" selected>2 次</option>
+          <option value="3">3 次</option>
+          <option value="4">4 次</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <label>机器人难度</label>
+        <select id="set-botlevel">
+          <option value="normal" selected>菜鸟（会认错人）</option>
+          <option value="hard">老手（带节奏、少犯错）</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <label>身份扩展包</label>
+        <select id="set-roles">
+          <option value="classic" selected>经典（6 好人）</option>
+          <option value="advanced">扩展（信使/保安/卧底）</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <label>房间密码</label>
+        <input id="set-password" class="set-pwd" maxlength="4" inputmode="numeric" placeholder="4 位数字（留空不加锁）" autocomplete="off">
+      </div>
+      <p class="shot-tip" id="set-summary">击杀 3 · 子弹 4 · 苞米目标 48</p>
+      <button id="btn-settings-save" class="btn primary">保存</button>
+      <button id="btn-settings-close" class="btn ghost">关闭</button>
+    </div>
+  </div>
+
+  <!-- ============ 新手引导 / 帮助 ============ -->
+  <div id="tutorial-modal" class="modal hidden">
+    <div class="modal-card">
+      <h3 id="tut-title">怎么玩</h3>
+      <div id="tut-body" class="tut-body"></div>
+      <div class="tut-nav">
+        <button id="btn-tut-prev" class="btn ghost small">上一步</button>
+        <span id="tut-dots"></span>
+        <button id="btn-tut-next" class="btn primary small">下一步</button>
+        <button id="btn-tut-close" class="btn small">跳过</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 结算 ============ -->
+  <div id="screen-end" class="screen hidden">
+    <div class="end-wrap">
+      <div class="end-banner" id="end-banner"></div>
+      <div id="end-reason" class="end-reason"></div>
+      <div id="end-awards" class="end-awards"></div>
+      <div id="end-body"></div>
+      <div id="end-replay" class="end-section">
+        <h4>🎞️ 高光回放</h4>
+        <div class="replay-controls">
+          <button id="btn-replay" class="btn small primary">▶ 播放</button>
+          <button id="btn-replay-speed" class="btn small ghost">2×</button>
+        </div>
+        <div id="replay-timeline" class="replay-timeline"></div>
+      </div>
+      <div id="end-actions" class="end-actions"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <div id="shot-flash" class="hidden"></div>
+  <div id="confetti"></div>
+</div>
+<script src="qr.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "笨蛋杀手 · 8 人好友房",
+  "short_name": "笨蛋杀手",
+  "description": "社交推理派对小游戏：老板与杀手接头，好人掰苞米",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffd98a",
+  "theme_color": "#f0a32a",
+  "icons": [
+    { "src": "icon.png", "sizes": "192x192", "type": "image/png" }
+  ]
+}

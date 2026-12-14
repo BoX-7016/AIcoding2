@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>笨蛋杀手 · 管理后台</title>
+<style>
+body { font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; background: #ffe9b8; color: #5c3513; margin: 0; padding: 20px; }
+h1 { font-size: 22px; }
+.card { background: #fffdf6; border-radius: 14px; padding: 14px 18px; margin: 12px 0; box-shadow: 0 2px 8px rgba(122,74,30,.15); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 8px 10px; text-align: center; border-bottom: 1px solid #f0e3c0; }
+th { background: #fff1cd; }
+button { border: none; border-radius: 999px; padding: 6px 14px; background: #e5484d; color: #fff; font-weight: 700; cursor: pointer; }
+button:active { transform: scale(.94); }
+.tag { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 800; color: #fff; }
+.tag.lobby { background: #4f9d3a; } .tag.playing { background: #f0a32a; }
+.tag.reveal { background: #4a90d9; } .tag.ended, .tag.aborted { background: #8d8d95; }
+.stats { display: flex; gap: 18px; font-weight: 800; }
+</style>
+</head>
+<body>
+<h1>🖥️ 笨蛋杀手 · 管理后台</h1>
+<div class="card">
+  <div class="stats">
+    <span>总局数：<b id="st-games">0</b></span>
+    <span>玩家档案：<b id="st-players">0</b></span>
+    <span>当前房间：<b id="st-rooms">0</b></span>
+  </div>
+</div>
+<div class="card">
+  <table>
+    <thead><tr><th>房间码</th><th>模式</th><th>状态</th><th>人数</th><th>真人在线</th><th>创建时间</th><th></th></tr></thead>
+    <tbody id="room-list"><tr><td colspan="7">加载中…</td></tr></tbody>
+  </table>
+</div>
+<script>
+const PHASE_TAG = { lobby: '大厅', reveal: '发身份', playing: '对局中', ended: '已结束', aborted: '流局' };
+async function refresh() {
+  const r = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+  const j = await r.json();
+  if (!j.ok) return;
+  $('st-games').textContent = j.data.stats.games;
+  $('st-players').textContent = j.data.players;
+  $('st-rooms').textContent = j.data.rooms.length;
+  const tb = $('room-list');
+  tb.innerHTML = '';
+  for (const room of j.data.rooms) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><b>${room.code}</b></td><td>${room.mode === 'disco' ? '🪩 蹦迪' : '🌽 普通'}</td>
+      <td><span class="tag ${room.phase}">${PHASE_TAG[room.phase] || room.phase}</span></td>
+      <td>${room.seats} 人</td><td>${room.connected}/${room.humans}</td>
+      <td>${new Date(room.createdAt).toLocaleTimeString('zh-CN')}</td>
+      <td><button data-code="${room.code}">删除</button></td>`;
+    tb.appendChild(tr);
+  }
+  tb.querySelectorAll('button').forEach((b) => b.addEventListener('click', async () => {
+    if (!confirm('删除房间 ' + b.dataset.code + '？所有玩家会被断开。')) return;
+    await fetch('/api/adminDelete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ room: b.dataset.code }) });
+    refresh();
+  }));
+}
+function $(id) { return document.getElementById(id); }
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>
